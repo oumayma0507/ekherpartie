@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la /c/Users/msi/Desktop/partie_finale/.env*)",
+      "Read(//c/Users/msi/AppData/Local/pnpm/store/**)",
+      "Read(//c/Users/msi/AppData/Local/pnpm/**)",
+      "Read(//c/Program Files/MongoDB/Server/8.0/**)",
+      "Read(//c/Users/msi/AppData/Local/MongoDB/**)",
+      "Bash(du -sh \"c:/Program Files/MongoDB/Server/8.0/log/\"*)",
+      "Bash(du -sh \"c:/Users/msi/Desktop/partie_finale/.next/\"*)",
+      "Bash(du -sh \"c:/Program Files/MongoDB/Server/8.0/data/journal\" du -sh \"c:/Program Files/MongoDB/Server/8.0/data/diagnostic.data\" du -sh \"c:/Program Files/MongoDB/Server/8.0/data/\"*.wt)"
+    ]
+  }
+}

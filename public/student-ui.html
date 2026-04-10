@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Coaching</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0b0814;
+  --bg2: #120e22;
+  --bg3: #1a1535;
+  --card: rgba(26, 21, 53, 0.9);
+  --violet: #6d3ae8;
+  --violet2: #8b5cf6;
+  --violet3: #a78bfa;
+  --gold: #d4a847;
+  --teal: #14b8a6;
+  --rose: #f43f7a;
+  --green: #22c55e;
+  --border: rgba(109, 58, 232, 0.2);
+  --border2: rgba(109, 58, 232, 0.4);
+  --t1: #f1eeff;
+  --t2: #b8aee0;
+  --t3: #6e6494;
+}
+html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); font-family:'Plus Jakarta Sans',sans-serif; color:var(--t1); }
+#bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#app { position:relative; z-index:1; width:100vw; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 36px;
+  background:rgba(11,8,20,0.75);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px); flex-shrink:0;
+}
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-mark {
+  width:34px; height:34px; border-radius:9px;
+  background:linear-gradient(135deg,#6d3ae8,#a855f7);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 18px rgba(109,58,232,0.5);
+}
+.logo-mark svg { width:18px; height:18px; }
+.logo-name { font-family:'Instrument Serif',serif; font-size:19px; letter-spacing:-.3px; }
+.logo-name b { color:var(--gold); font-weight:400; font-style:italic; }
+.header-right { display:flex; align-items:center; gap:14px; }
+.nav-link { font-size:13px; color:var(--t3); cursor:pointer; transition:color .2s; }
+.nav-link:hover { color:var(--t1); }
+.nav-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600; background:var(--violet); color:white; border:none; padding:7px 16px; border-radius:8px; cursor:pointer; transition:all .2s; }
+.nav-btn:hover { background:var(--violet2); }
+
+.screen { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+.screen.hidden { display:none; }
+
+#home-screen { overflow-y:auto; }
+#home-screen::-webkit-scrollbar { width:3px; }
+#home-screen::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+.hero { padding:40px 36px 24px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.hero-tag { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--gold); background:rgba(212,168,71,.1); border:1px solid rgba(212,168,71,.25); padding:5px 14px; border-radius:20px; margin-bottom:18px; }
+.hero-tag span { width:6px; height:6px; border-radius:50%; background:var(--gold); }
+.hero-h1 { font-family:'Instrument Serif',serif; font-size:clamp(24px,3.2vw,40px); line-height:1.2; margin-bottom:10px; }
+.hero-h1 i { color:var(--violet3); }
+.hero-sub { font-size:14px; color:var(--t2); max-width:560px; line-height:1.7; font-weight:300; }
+
+.student-setup {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:12px;
+  padding:0 36px 18px;
+}
+.setup-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+}
+.setup-card label {
+  display:block;
+  font-size:12px;
+  color:var(--t3);
+  margin-bottom:8px;
+  font-weight:600;
+}
+.setup-card input,
+.setup-card select {
+  width:100%;
+  background:rgba(26,21,53,.85);
+  border:1px solid var(--border);
+  color:var(--t1);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  padding:10px 12px;
+  border-radius:12px;
+  outline:none;
+}
+.setup-card input:focus,
+.setup-card select:focus {
+  border-color:var(--border2);
+}
+.setup-hint {
+  font-size:11px;
+  color:var(--t3);
+  margin-top:8px;
+  line-height:1.5;
+}
+
+.filter-bar { display:flex; align-items:center; gap:8px; padding:0 36px 16px; flex-shrink:0; overflow-x:auto; }
+.filter-bar::-webkit-scrollbar { display:none; }
+.ftab { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:500; padding:6px 15px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--t2); cursor:pointer; white-space:nowrap; transition:all .2s; }
+.ftab:hover { border-color:var(--border2); color:var(--t1); }
+.ftab.active { background:var(--violet); border-color:var(--violet); color:white; }
+
+.coaches-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; padding:0 36px 40px; }
+
+.coach-card { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; cursor:pointer; transition:all .3s cubic-bezier(.34,1.4,.64,1); position:relative; }
+.coach-card:hover { border-color:var(--border2); transform:translateY(-4px); box-shadow:0 14px 36px rgba(0,0,0,.4); }
+.card-banner { height:96px; position:relative; overflow:hidden; }
+.card-body { padding:0 16px 16px; }
+.coach-photo { width:68px; height:68px; border-radius:50%; border:3px solid var(--bg2); margin-top:-34px; margin-bottom:8px; overflow:hidden; background:var(--bg3); box-shadow:0 4px 14px rgba(0,0,0,.4); }
+.coach-photo svg { width:100%; height:100%; }
+.coach-meta { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.coach-fullname { font-size:15px; font-weight:700; }
+.coach-title-text { font-size:11px; color:var(--t3); margin-top:2px; }
+.badge { font-size:10px; font-weight:700; letter-spacing:.5px; padding:3px 9px; border-radius:10px; white-space:nowrap; flex-shrink:0; }
+.badge-green { background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.25); }
+.badge-orange { background:rgba(249,115,22,.15); color:#fb923c; border:1px solid rgba(249,115,22,.25); }
+.coach-spec-lbl { display:inline-block; margin-top:8px; font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--violet3); }
+.coach-desc { font-size:13px; color:var(--t2); line-height:1.6; margin-top:7px; margin-bottom:10px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.coach-stats { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.stat { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--t2); }
+.stat svg { width:12px; height:12px; }
+.stars { color:#fbbf24; font-size:11px; }
+.coach-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.tag { font-size:11px; color:var(--t3); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); padding:3px 9px; border-radius:6px; }
+.card-actions { display:flex; gap:8px; margin-top:4px; }
+.btn-start { width:100%; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; padding:11px 16px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--violet),#9333ea); color:white; cursor:pointer; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 3px 12px rgba(109,58,232,.3); letter-spacing:.3px; }
+.btn-start:hover { background:linear-gradient(135deg,var(--violet2),#a855f7); box-shadow:0 5px 18px rgba(109,58,232,.45); transform:translateY(-1px); }
+
+.ai-card { background:linear-gradient(135deg,rgba(46,16,101,.95),rgba(26,21,53,.98)); border:1px solid rgba(139,92,246,.5); border-radius:18px; overflow:hidden; cursor:pointer; transition:all .3s cubic-bezier(.34,1.4,.64,1); box-shadow:0 0 40px rgba(109,58,232,.12); }
+.ai-card:hover { border-color:rgba(139,92,246,.85); transform:translateY(-4px); box-shadow:0 18px 50px rgba(109,58,232,.28); }
+.ai-banner { height:96px; position:relative; overflow:hidden; background:linear-gradient(135deg,#2e1065,#4c1d95,#1e1b4b); display:flex; align-items:center; justify-content:center; }
+.ai-orb { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#7c3aed,#a855f7,#6d28d9); display:flex; align-items:center; justify-content:center; box-shadow:0 0 28px rgba(139,92,246,.6); animation:orb-pulse 3s ease-in-out infinite; position:relative; z-index:1; }
+.ai-orb svg { width:24px; height:24px; }
+@keyframes orb-pulse { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,.5),0 0 40px rgba(139,92,246,.2)} 50%{box-shadow:0 0 32px rgba(139,92,246,.8),0 0 60px rgba(139,92,246,.3)} }
+.ai-ring { position:absolute; border-radius:50%; border:1px solid rgba(139,92,246,.3); animation:ring-x 3s ease-out infinite; }
+@keyframes ring-x { 0%{width:52px;height:52px;opacity:.8} 100%{width:130px;height:130px;opacity:0} }
+.ai-ring2 { animation-delay:1s; } .ai-ring3 { animation-delay:2s; }
+.ai-dot { position:absolute; border-radius:50%; background:rgba(167,139,250,.5); animation:fdot 4s ease-in-out infinite; }
+@keyframes fdot { 0%,100%{transform:translateY(0) scale(1);opacity:.5} 50%{transform:translateY(-8px) scale(1.3);opacity:1} }
+.ai-body { padding:0 16px 16px; }
+.ai-head { display:flex; align-items:center; justify-content:space-between; margin-top:12px; margin-bottom:4px; }
+.ai-name { font-size:15px; font-weight:700; }
+.ai-always { font-size:10px; font-weight:700; letter-spacing:.5px; padding:3px 9px; border-radius:10px; background:rgba(109,58,232,.25); color:var(--violet3); border:1px solid rgba(139,92,246,.4); }
+.ai-spec-lbl { font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--violet3); margin-bottom:7px; }
+.ai-desc { font-size:13px; color:var(--t2); line-height:1.6; margin-bottom:12px; }
+.ai-feats { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.ai-feat { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--t2); }
+.ai-feat-dot { width:5px; height:5px; border-radius:50%; background:var(--violet3); flex-shrink:0; }
+.btn-ai { width:100%; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; padding:12px; border-radius:12px; border:none; background:linear-gradient(135deg,#6d3ae8,#9333ea); color:white; cursor:pointer; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:7px; box-shadow:0 4px 18px rgba(109,58,232,.4); letter-spacing:.3px; }
+.btn-ai:hover { background:linear-gradient(135deg,#7c3aed,#a855f7); box-shadow:0 6px 26px rgba(109,58,232,.55); transform:translateY(-1px); }
+.btn-ai svg { width:15px; height:15px; }
+
+.section-lbl { padding:6px 36px 10px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--t3); flex-shrink:0; }
+
+#chat-screen { display:flex; flex-direction:column; }
+.chat-top { display:flex; align-items:center; gap:13px; padding:11px 22px; background:rgba(11,8,20,.82); border-bottom:1px solid var(--border); backdrop-filter:blur(16px); flex-shrink:0; }
+.back-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; background:rgba(109,58,232,.15); border:1px solid var(--border); color:var(--t2); padding:6px 13px; border-radius:8px; cursor:pointer; transition:all .2s; }
+.back-btn:hover { color:var(--t1); background:rgba(109,58,232,.25); }
+.chat-ai-ico { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#6d3ae8,#a855f7); display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px rgba(109,58,232,.4); flex-shrink:0; }
+.chat-ai-ico svg { width:18px; height:18px; }
+.chat-info { flex:1; }
+.chat-nm { font-size:15px; font-weight:700; }
+.chat-st { font-size:12px; color:var(--teal); display:flex; align-items:center; gap:5px; margin-top:1px; }
+.pulse { width:6px; height:6px; border-radius:50%; background:var(--teal); animation:pdot 2s infinite; }
+@keyframes pdot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+.sess-info { font-size:11px; color:var(--t3); background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:8px; padding:5px 11px; text-align:right; }
+.sess-info b { color:var(--violet3); display:block; font-size:13px; }
+
+#messages { flex:1; overflow-y:auto; padding:22px 26px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth; }
+#messages::-webkit-scrollbar { width:3px; }
+#messages::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+.msg { display:flex; gap:9px; align-items:flex-start; max-width:76%; animation:mpop .3s cubic-bezier(.34,1.5,.64,1) both; }
+@keyframes mpop { from{opacity:0;transform:translateY(10px) scale(.96)} to{opacity:1;transform:none} }
+.msg.user { flex-direction:row-reverse; align-self:flex-end; }
+.msg-av { width:33px; height:33px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,#6d3ae8,#a855f7); display:flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(109,58,232,.3); overflow:hidden; }
+.msg-av svg { width:16px; height:16px; }
+.user-av { background:linear-gradient(135deg,#f43f7a,#e879a0); font-size:13px; font-weight:700; color:white; }
+.msg-wrap { display:flex; flex-direction:column; }
+.user .msg-wrap { align-items:flex-end; }
+.bubble { padding:11px 14px; border-radius:15px; font-size:14px; line-height:1.65; color:var(--t1); }
+.ai-bub { background:var(--card); border:1px solid var(--border); border-top-left-radius:4px; }
+.user-bub { background:linear-gradient(135deg,#5b21b6,#7c3aed); border-top-right-radius:4px; }
+.msg-time { font-size:10px; color:var(--t3); margin-top:3px; padding:0 3px; }
+
+.typing { display:flex; gap:9px; align-items:center; animation:mpop .3s ease both; }
+.typing-dots { background:var(--card); border:1px solid var(--border); border-radius:14px; border-top-left-radius:4px; padding:11px 15px; display:flex; gap:4px; }
+.typing-dots span { width:7px; height:7px; border-radius:50%; background:var(--violet3); animation:tdot 1.2s infinite; }
+.typing-dots span:nth-child(2){animation-delay:.15s} .typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+
+.qr-row { display:flex; gap:7px; flex-wrap:wrap; padding:8px 26px 0; }
+.qr { font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:500; padding:6px 13px; border-radius:20px; border:1px solid var(--border2); background:transparent; color:var(--violet3); cursor:pointer; transition:all .2s; }
+.qr:hover { background:rgba(109,58,232,.15); }
+
+.input-wrap { padding:13px 22px 17px; background:rgba(11,8,20,.87); border-top:1px solid var(--border); flex-shrink:0; backdrop-filter:blur(16px); }
+.input-row { display:flex; gap:8px; align-items:flex-end; }
+#txt { flex:1; background:rgba(26,21,53,.85); border:1px solid var(--border); color:var(--t1); font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; padding:11px 15px; border-radius:14px; resize:none; outline:none; min-height:46px; max-height:120px; overflow-y:auto; transition:border-color .2s; }
+#txt::placeholder { color:var(--t3); }
+#txt:focus { border-color:var(--border2); }
+.mic-btn { width:46px; height:46px; border-radius:12px; border:1px solid var(--border); background:rgba(109,58,232,.1); color:var(--violet3); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; }
+.mic-btn:hover { background:rgba(109,58,232,.2); }
+.mic-btn.active { background:rgba(244,63,122,.2); border-color:var(--rose); color:var(--rose); animation:mpulse 1s infinite; }
+@keyframes mpulse{0%,100%{box-shadow:0 0 0 0 rgba(244,63,122,.4)}50%{box-shadow:0 0 0 8px rgba(244,63,122,0)}}
+.send-btn { width:46px; height:46px; border-radius:12px; border:none; background:linear-gradient(135deg,#6d3ae8,#9333ea); color:white; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; box-shadow:0 4px 13px rgba(109,58,232,.35); }
+.send-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(109,58,232,.5); }
+
+#toast { position:fixed; bottom:85px; left:50%; transform:translateX(-50%) translateY(12px); background:var(--card); border:1px solid var(--border2); color:var(--t1); padding:8px 17px; border-radius:10px; font-size:13px; opacity:0; pointer-events:none; transition:all .25s; z-index:999; backdrop-filter:blur(12px); }
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media (max-width: 900px) {
+  header { padding:12px 18px; }
+  .hero, .filter-bar, .section-lbl, .student-setup, .coaches-grid { padding-left:18px; padding-right:18px; }
+  .student-setup { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C9 3 7 5 7 7.5C7 9.2 8 10.8 9.5 11.7L9 16h6l-.5-4.3C16 10.8 17 9.2 17 7.5 17 5 15 3 12 3Z" fill="white" opacity=".9"/><rect x="9.5" y="16" width="5" height="1.5" rx=".75" fill="white" opacity=".7"/><rect x="10" y="18" width="4" height="1.5" rx=".75" fill="white" opacity=".5"/></svg>
+      </div>
+      <span class="logo-name">Smart <b>Coaching</b></span>
+    </div>
+    <div class="header-right">
+      <span class="nav-link">Trouver un coach</span>
+      <span class="nav-link">Comment ça marche</span>
+      <button class="nav-btn">Connexion</button>
+    </div>
+  </header>
+
+  <div id="home-screen" class="screen">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Plateforme de coaching universitaire</div>
+      <h1 class="hero-h1">Choisissez votre coach,<br><i>transformez votre parcours</i></h1>
+      <p class="hero-sub">Consultez un coach humain certifié ou démarrez immédiatement avec notre Smart Coach IA disponible 24h/24.</p>
+    </div>
+
+    <div class="student-setup">
+      <div class="setup-card">
+        <label for="studentId">ID Étudiant</label>
+        <input id="studentId" type="text" placeholder="Ex: 69d7cf494257ab59fa81e729">
+        <div class="setup-hint">Utilise l’ID étudiant de ta collection <b>students</b>.</div>
+      </div>
+      <div class="setup-card">
+        <label for="realCoachId">ID Coach réel</label>
+        <input id="realCoachId" type="text" placeholder="Ex: 69d7cf714257ab59fa81e74f">
+        <div class="setup-hint">Utilisé quand tu choisis un coach humain.</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="ftab active">Tous</button>
+      <button class="ftab">TCC</button>
+      <button class="ftab">Mindfulness</button>
+      <button class="ftab">Psycho Positive</button>
+      <button class="ftab">PNL</button>
+    </div>
+
+    <div class="section-lbl">⚡ Coaching IA instantané</div>
+    <div style="padding:0 36px 20px">
+      <div class="ai-card" id="smartCoachCard">
+        <div class="ai-banner">
+          <div class="ai-ring"></div><div class="ai-ring ai-ring2"></div><div class="ai-ring ai-ring3"></div>
+          <div class="ai-dot" style="width:5px;height:5px;top:20px;left:60px;animation-delay:0s"></div>
+          <div class="ai-dot" style="width:4px;height:4px;top:60px;left:30px;animation-delay:.8s"></div>
+          <div class="ai-dot" style="width:6px;height:6px;top:15px;right:70px;animation-delay:1.4s"></div>
+          <div class="ai-dot" style="width:3px;height:3px;top:68px;right:38px;animation-delay:.4s"></div>
+          <div class="ai-dot" style="width:5px;height:5px;bottom:14px;left:100px;animation-delay:1.8s"></div>
+          <div class="ai-orb">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5H22L16 14L18.5 21.5L12 17L5.5 21.5L8 14L2 9.5H9.5L12 2Z" fill="white" opacity=".9"/></svg>
+          </div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-head">
+            <div>
+              <div class="ai-name">Smart Coach IA</div>
+              <div class="ai-spec-lbl">TCC · Mindfulness · PNL · Psycho Positive</div>
+            </div>
+            <div class="ai-always">Disponible 24/7</div>
+          </div>
+          <p class="ai-desc">Un coach IA formé aux meilleures approches de la psychologie moderne. Il analyse votre situation, adapte son style et vous accompagne pas à pas — texte ou voix.</p>
+          <div class="ai-feats">
+            <div class="ai-feat"><div class="ai-feat-dot"></div>Conversation naturelle — voix et texte</div>
+            <div class="ai-feat"><div class="ai-feat-dot"></div>Approche multi-méthodes personnalisée</div>
+            <div class="ai-feat"><div class="ai-feat-dot"></div>100 % confidentiel · Accessible immédiatement</div>
+          </div>
+          <button class="btn-ai" id="startSmartBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Commencer ma session maintenant
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-lbl">👤 Coachs humains certifiés</div>
+    <div class="coaches-grid" id="grid"></div>
+  </div>
+
+  <div id="chat-screen" class="screen hidden">
+    <div class="chat-top">
+      <button class="back-btn" id="backBtn">← Retour</button>
+      <div class="chat-av-wrap" id="chat-av-wrap"></div>
+      <div class="chat-info">
+        <div class="chat-nm" id="chat-nm">Smart Coach IA</div>
+        <div class="chat-st"><div class="pulse"></div><span id="chat-st-txt">En ligne · Prêt à vous accompagner</span></div>
+      </div>
+      <div class="sess-info"><b id="timer">00:00</b><span id="sessionInfoLabel">Session active</span></div>
+    </div>
+
+    <div class="qr-row" id="qrs">
+      <button class="qr">Stress des examens</button>
+      <button class="qr">Manque de motivation</button>
+      <button class="qr">Anxiété sociale</button>
+      <button class="qr">Concentration</button>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="input-wrap">
+      <div class="input-row">
+        <textarea id="txt" placeholder="Écrivez votre message..." rows="1"></textarea>
+        <button class="mic-btn" id="mic" title="Parler">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="send-btn" id="sendBtn" title="Envoyer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="./student-ui.js"></script>
+</body>
+</html>
